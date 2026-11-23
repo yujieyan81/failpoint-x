@@ -66,11 +66,3 @@ uv run --frozen python "$FPX_REVIEW/eval/fpx_policy_server_r4.py" \
 ```
 
 The critic tools in `training/critic/` provide `--help`. Use `fpx_features.py` to extract frozen features, `fpx_critic.py` to fit the IQL critic and export per-frame weights, `fpx_action_cache.py` to cache policy proposals and `fpx_qcritic.py` to train the action-conditioned critics.
-
-## 中文使用说明
-
-在 benchmark 根目录执行上方的安装命令，进入指定版本的 OpenPI，应用补丁并按上游锁文件安装 Python 3.11 环境。完整训练与策略服务需要单独准备数据、checkpoint 和 GPU。将上表四个环境变量设为实际绝对路径。仅需复算随包示例时，可直接按[中文评测指南](../README_zh.md)操作。
-
-[开发集排除清单](development_exclusions.csv)逐条列出 8 个原始 rollout 和 80 次成功接管。族 0 的 L1 至 L5、族 9 的 L1 至 L3 各自将 5 个选定来源按 seed 排序，第 5 个留作开发。自行导出时，用 `batch` 和 `rollout_id` 联合匹配，从成功接管、失败前缀和未成功接管三类输入中排除同一来源的全部记录。正式训练导出已保留 232 个来源和 2,320 条成功轨迹，可用各分片的 `meta/fpx_episodes.jsonl` 核对交集为空。
-
-上方训练命令给出了 Takeover-BC 的步数、批量、随机种子和最终 checkpoint 目录。单采样模型使用对应的训练配置与 checkpoint。First-of-32 和 IDQL-R2 均使用同一个 Takeover-BC 最终 checkpoint 和修订版 `fpx_policy_server_r4.py`。前者执行 32 个候选中的第一个，后者额外加载 IQL-R2 的 critic 和特征验证数据，执行评分最高的候选。各组启动命令使用同一个端口，每次启动一组，再从评测环境连接该服务。

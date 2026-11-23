@@ -2,7 +2,7 @@
 
 Evaluate a vision–language–action policy on two tracks: recovery from a recorded failure and task success from a nominal start.
 
-[中文使用说明](README_zh.md) · [Anonymous project website](https://anonymous.4open.science/w/failpoint-x-website-68EB/index.html) · [BibTeX](CITATION.bib)
+[Anonymous project website](https://anonymous.4open.science/w/failpoint-x-website-68EB/index.html) · [BibTeX](CITATION.bib)
 
 ## Reproduce the Base-restart scores
 
