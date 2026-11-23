@@ -66,3 +66,5 @@ uv run --frozen python "$FPX_REVIEW/eval/fpx_policy_server_r4.py" \
 ```
 
 The critic tools in `training/critic/` provide `--help`. Use `fpx_features.py` to extract frozen features, `fpx_critic.py` to fit the IQL critic and export per-frame weights, `fpx_action_cache.py` to cache policy proposals and `fpx_qcritic.py` to train the action-conditioned critics.
+
+Feature extraction binds each output directory to the checkpoint contents. Use a fresh output directory when changing weights or migrating a legacy export. A limited trial writes to `preview-<limit>/` under the output directory. The full run can then use the same output root.

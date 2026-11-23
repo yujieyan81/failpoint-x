@@ -11,9 +11,9 @@ from .score import score
 def main():
     parser = argparse.ArgumentParser(prog="python -m failpoint_x")
     commands = parser.add_subparsers(dest="command", required=True)
-    report = commands.add_parser("score", help="validate and score one policy on both frozen tracks")
-    report.add_argument("--recovery", type=Path, nargs="+", required=True, help="native recovery result JSONL files")
-    report.add_argument("--nominal", type=Path, nargs="+", required=True, help="native nominal result JSONL files")
+    report = commands.add_parser("score", help="validate and score one policy on either or both frozen tracks")
+    report.add_argument("--recovery", type=Path, nargs="+", help="native recovery result JSONL files")
+    report.add_argument("--nominal", type=Path, nargs="+", help="native nominal result JSONL files")
     evaluate = commands.add_parser("run", help="launch original recovery and nominal simulator clients")
     evaluate.add_argument("--harness", type=Path, default=Path(__file__).resolve().parents[1] / "eval",
                           help="simulation client directory (default: the bundled eval directory)")

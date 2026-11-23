@@ -15,6 +15,7 @@ import numpy as np
 import jax, jax.numpy as jnp
 import flax.nnx as nnx
 import torch
+from feature_cache import checkpoint_digest, completed, feature_export
 
 import openpi.models.model as _model
 import openpi.models.pi0_config as pi0_config
@@ -43,7 +44,12 @@ def main():
     ap.add_argument("--limit", type=int, default=0, help="frames per dataset (testing only)")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO)
-    out = pathlib.Path(args.out); out.mkdir(parents=True, exist_ok=True)
+    digest = checkpoint_digest(args.params)
+    with feature_export(args.out, args.limit, digest) as out:
+        extract(args, out, digest)
+
+
+def extract(args, out, digest):
 
     train_cfg = _config.get_config("pi05_fpx_takeover_bc")          # data transforms + base norm stats
     data_cfg = train_cfg.data.create(train_cfg.assets_dirs, train_cfg.model)
@@ -90,11 +96,20 @@ def main():
 
     for repo in [r.strip() for r in args.repos.split(",") if r.strip()]:
         name = repo.replace("/", "__")
-        if (out / f"{name}.json").exists():  # written last = completion marker
-            logging.info(f"skip {repo} (complete)"); continue
         meta = ld.LeRobotDatasetMetadata(repo)
         ds = ld.LeRobotDataset(repo, delta_timestamps={"actions": [t / meta.fps for t in range(10)]})
         n = len(ds) if not args.limit else min(args.limit, len(ds))
+        fo_path = pathlib.Path(meta.root) / "meta" / "fpx_final_obs.npz"
+        has_final = fo_path.is_file() and not args.limit
+        marker = out / f"{name}.json"
+        expected = {"repo": repo, "frames": int(n), "params_digest": digest,
+                    "final": bool(has_final), "limit": args.limit}
+        suffixes = ["state", "feat"]
+        if has_final:
+            suffixes.extend(["final_state", "final_feat"])
+        if completed(marker, expected, [out / f"{name}.{s}.npy" for s in suffixes]):
+            logging.info(f"skip {repo} (complete, matching checkpoint)")
+            continue
         assert list(ds.hf_dataset["index"][:n]) == list(range(n)), "dataset index is not the row order"
         state = np.stack([np.asarray(s, dtype=np.float32) for s in ds.hf_dataset["state"][:n]])
         tds = _dl.transform_dataset(_dl.TransformedDataset(ds, [_transforms.PromptFromLeRobotTask(meta.tasks)]), data_cfg)
@@ -103,8 +118,7 @@ def main():
         assert feat.shape == (n, 2048) and np.isfinite(feat).all()
         np.save(out / f"{name}.state.npy", state)
         np.save(out / f"{name}.feat.npy", feat)
-        fo_path = pathlib.Path(meta.root) / "meta" / "fpx_final_obs.npz"
-        if fo_path.exists() and not args.limit:
+        if has_final:
             fo = np.load(fo_path)
             fimg, fwr, fst = fo["image"], fo["wrist_image"], fo["state"]  # decompress once
             eps = [meta.episodes[e] for e in range(meta.total_episodes)]
@@ -117,9 +131,8 @@ def main():
             np.save(out / f"{name}.final_feat.npy", ffeat)
             np.save(out / f"{name}.final_state.npy", fst.astype(np.float32))
         tmp = out / f"{name}.json.tmp"
-        json.dump({"repo": repo, "frames": int(n), "params": args.params, "final": bool(fo_path.exists() and not args.limit),
-                   "limit": args.limit}, open(tmp, "w"))
-        tmp.rename(out / f"{name}.json")  # atomic completion marker
+        tmp.write_text(json.dumps({**expected, "params": args.params}))
+        tmp.replace(marker)  # atomic completion marker
         logging.info(f"done {repo}")
 
 

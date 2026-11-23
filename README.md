@@ -39,6 +39,12 @@ python3 -m failpoint_x run --track nominal --liberox /path/to/LIBERO-X \
   --output results/my_policy --tag my_policy --host 127.0.0.1 --port 8000
 ```
 
+Score the resulting nominal shards independently:
+
+```bash
+python3 -m failpoint_x score --nominal results/my_policy/norm.shard*.jsonl
+```
+
 Add `--dry-run` to preview the command before starting the simulator. This track uses the nominal start schedule included in the code package.
 
 ## Evaluate recovery from recorded failures
@@ -53,7 +59,7 @@ python3 -m failpoint_x score \
   --nominal results/my_policy/norm.shard*.jsonl
 ```
 
-Keep the generated `.identity.json` files beside the result shards so the scorer can compare the policy identities.
+Keep every generated `.identity.json` beside its result shard. The scorer rejects incomplete sets of sidecars. Historical exports without any sidecars, including the bundled example, are scored by policy tag only.
 
 Use `--shard I --num-shards N` to distribute evaluations. Use a separate output directory per policy.
 

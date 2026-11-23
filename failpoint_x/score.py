@@ -20,6 +20,21 @@ def require(row, field, kind):
     return value
 
 
+def validate_native_outcome(row, step):
+    if "success" in row and require(row, "success", bool) != (step is not None):
+        raise ValueError("success disagrees with success_step")
+    if "steps" in row:
+        steps = require(row, "steps", int)
+        if steps < 0 or (step is not None and step > steps):
+            raise ValueError("success_step exceeds executed steps or steps is negative")
+    if "restore_ok" in row and not require(row, "restore_ok", bool) and step is not None:
+        raise ValueError("success recorded after an unsuccessful restore")
+    for horizon in (600, 1800):
+        field = f"success_{horizon}"
+        if field in row and require(row, field, bool) != (step is not None and step <= horizon):
+            raise ValueError(f"{field} disagrees with success_step")
+
+
 def outcomes(paths, tags, servers):
     identity = None
     for path in paths:
@@ -33,12 +48,11 @@ def outcomes(paths, tags, servers):
             if identity is not None and identity != comparable:
                 raise ValueError(f"shards have different evaluator or checkpoint identities: {sidecar}")
             server = metadata.get("server")
-            if server is not None:
-                if not isinstance(server, dict):
-                    raise ValueError(f"invalid policy server identity in {sidecar}")
-                servers.add(json.dumps(server, sort_keys=True))
-                if len(servers) > 1:
-                    raise ValueError("inputs have different policy server or checkpoint identities")
+            if not isinstance(server, dict):
+                raise ValueError(f"invalid policy server identity in {sidecar}")
+            servers.add(json.dumps(server, sort_keys=True))
+            if len(servers) > 1:
+                raise ValueError("inputs have different policy server or checkpoint identities")
             identity = comparable
         with path.open(encoding="utf-8") as handle:
             for line_num, line in enumerate(handle, 1):
@@ -59,6 +73,7 @@ def outcomes(paths, tags, servers):
                     step = row["success_step"]
                     if step is not None and (type(step) is not int or step < 1):
                         raise ValueError("success_step must be null or a positive integer")
+                    validate_native_outcome(row, step)
                     if require(row, "success_1200", bool) != (step is not None and step <= 1200):
                         raise ValueError("success_1200 disagrees with success_step")
                     if step is not None and row.get("error") is not None:
@@ -152,9 +167,24 @@ def nominal(paths, tags, servers):
     }
 
 
-def score(recovery_paths, nominal_paths):
-    tags = set()
-    servers = set()
-    rec = recovery(recovery_paths, tags, servers)
-    norm = nominal(nominal_paths, tags, servers)
-    return {"policy": tags.pop(), "recovery": rec, "nominal": norm}
+def score(recovery_paths=(), nominal_paths=()):
+    recovery_paths = list(recovery_paths or ())
+    nominal_paths = list(nominal_paths or ())
+    paths = recovery_paths + nominal_paths
+    if not paths:
+        raise ValueError("supply --recovery, --nominal, or both")
+    missing_identity = [p for p in paths if not p.with_name(p.name + ".identity.json").is_file()]
+    if missing_identity and len(missing_identity) != len(paths):
+        raise ValueError(f"missing run identity for {missing_identity[0]}; keep sidecars with all shards")
+    tags, servers = set(), set()
+    reports = {}
+    if recovery_paths:
+        reports["recovery"] = recovery(recovery_paths, tags, servers)
+    if nominal_paths:
+        reports["nominal"] = nominal(nominal_paths, tags, servers)
+    identity_status = "tag_only"
+    if servers:
+        server = json.loads(next(iter(servers)))
+        digest = server.get("ckpt_digest") or server.get("params_digest")
+        identity_status = "checkpoint_digest_present" if digest else "server_metadata_only"
+    return {"policy": tags.pop(), "identity_check": identity_status, **reports}

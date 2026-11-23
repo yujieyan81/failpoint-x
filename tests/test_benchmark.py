@@ -52,10 +52,47 @@ class BenchmarkTests(unittest.TestCase):
                 path.with_suffix(".jsonl.identity.json").write_text(json.dumps(data))
             sidecar(rec, {"k": 3}, "checkpoint-A")
             sidecar(norm, {"trials": 10}, "checkpoint-A")
-            self.assertEqual(score([rec], [norm]), score([REC], [NORM]))
+            report = score([rec], [norm])
+            self.assertEqual(report["identity_check"], "checkpoint_digest_present")
+            self.assertEqual(report["nominal"], score([REC], [NORM])["nominal"])
             sidecar(norm, {"trials": 10}, "checkpoint-B")
             with self.assertRaisesRegex(ValueError, "checkpoint identities"):
                 score([rec], [norm])
+
+    def test_single_track_cli(self):
+        for option, path in [("--nominal", NORM), ("--recovery", REC)]:
+            command = [sys.executable, "-m", "failpoint_x", "score", option, str(path)]
+            report = json.loads(subprocess.check_output(command, cwd=ROOT, text=True))
+            track = option[2:]
+            self.assertEqual(report[track], score([REC], [NORM])[track])
+            self.assertEqual(report["identity_check"], "tag_only")
+            self.assertEqual(set(report), {"policy", "identity_check", track})
+        with self.assertRaisesRegex(ValueError, "supply"):
+            score()
+
+    def test_partial_identity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "norm.jsonl"
+            path.write_bytes(NORM.read_bytes())
+            path.with_suffix(".jsonl.identity.json").write_text(json.dumps({
+                "tag": "base_restart", "server": {"ckpt_digest": "A"}}))
+            with self.assertRaisesRegex(ValueError, "missing run identity"):
+                score([REC], [path])
+
+    def test_contradictory_native_success(self):
+        lines = REC.read_text().splitlines()
+        index, record = next((i, json.loads(s)) for i, s in enumerate(lines)
+                             if json.loads(s)["success_1200"])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "rec.jsonl"
+            for patch, message in [({"success": False}, "success disagrees"),
+                                   ({"steps": 0}, "executed steps"),
+                                   ({"restore_ok": False}, "unsuccessful restore")]:
+                with self.subTest(patch=patch):
+                    lines[index] = json.dumps({**record, **patch})
+                    path.write_text("\n".join(lines))
+                    with self.assertRaisesRegex(ValueError, message):
+                        score([path])
 
     def test_invalid_nominal(self):
         row = json.loads(NORM.read_text().splitlines()[0])
