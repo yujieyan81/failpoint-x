@@ -1,0 +1,355 @@
+{
+ "configs": [
+  {
+   "eval_level": "LEVEL1",
+   "task_name": "EXTENSION_STUDY_SCENE22_place_the_black_book_into_the_back_desk_caddy's_front_compartment",
+   "bddl_level": "LEVEL1",
+   "family": 0,
+   "limit_1p1x": 372
+  },
+  {
+   "eval_level": "LEVEL2",
+   "task_name": "EXTENSION_STUDY_SCENE22_place_the_black_book_into_the_back_desk_caddy's_front_compartment",
+   "bddl_level": "LEVEL2",
+   "family": 0,
+   "limit_1p1x": 372
+  },
+  {
+   "eval_level": "LEVEL3",
+   "task_name": "EXTENSION_STUDY_SCENE22_LEVEL3__T373_place_the_black_book_into_the_back_desk_caddy's_front_compartment",
+   "bddl_level": "LEVEL3",
+   "family": 0,
+   "limit_1p1x": 372
+  },
+  {
+   "eval_level": "LEVEL4",
+   "task_name": "EXTENSION_STUDY_SCENE22_LEVEL4__T373__A1_place_the_navy_speckle_book_into_the_back_desk_caddy's_front_compartment",
+   "bddl_level": "LEVEL4",
+   "family": 0,
+   "limit_1p1x": 372
+  },
+  {
+   "eval_level": "LEVEL5",
+   "task_name": "EXTENSION_STUDY_SCENE22_LEVEL4__T373__A1_place_the_navy_speckle_book_into_the_back_desk_caddy's_front_compartment",
+   "bddl_level": "LEVEL4",
+   "family": 0,
+   "limit_1p1x": 372
+  },
+  {
+   "eval_level": "LEVEL1",
+   "task_name": "EXTENSION_STUDY_SCENE10_place_the_left_striped_book_into_the_left_desk_caddy's_right_compartment",
+   "bddl_level": "LEVEL1",
+   "family": 4,
+   "limit_1p1x": 312
+  },
+  {
+   "eval_level": "LEVEL2",
+   "task_name": "EXTENSION_STUDY_SCENE10_place_the_left_striped_book_into_the_left_desk_caddy's_right_compartment",
+   "bddl_level": "LEVEL2",
+   "family": 4,
+   "limit_1p1x": 312
+  },
+  {
+   "eval_level": "LEVEL3",
+   "task_name": "EXTENSION_STUDY_SCENE10_LEVEL3__T324_place_the_left_striped_book_into_the_left_desk_caddy's_right_compartment",
+   "bddl_level": "LEVEL3",
+   "family": 4,
+   "limit_1p1x": 312
+  },
+  {
+   "eval_level": "LEVEL4",
+   "task_name": "EXTENSION_STUDY_SCENE10_LEVEL4__T324__A1_place_the_left_pink_wavy_book_into_the_left_desk_caddy's_right_compartment",
+   "bddl_level": "LEVEL4",
+   "family": 4,
+   "limit_1p1x": 312
+  },
+  {
+   "eval_level": "LEVEL5",
+   "task_name": "EXTENSION_STUDY_SCENE10_LEVEL4__T324__A1_place_the_left_pink_wavy_book_into_the_left_desk_caddy's_right_compartment",
+   "bddl_level": "LEVEL4",
+   "family": 4,
+   "limit_1p1x": 312
+  },
+  {
+   "eval_level": "LEVEL1",
+   "task_name": "EXTENSION_STUDY_SCENE43_right_black_book_upright_top_shelf_and_left_black_book_upright_top_shelf",
+   "bddl_level": "LEVEL1",
+   "family": 5,
+   "limit_1p1x": 563
+  },
+  {
+   "eval_level": "LEVEL2",
+   "task_name": "EXTENSION_STUDY_SCENE43_right_black_book_upright_top_shelf_and_left_black_book_upright_top_shelf",
+   "bddl_level": "LEVEL2",
+   "family": 5,
+   "limit_1p1x": 563
+  },
+  {
+   "eval_level": "LEVEL3",
+   "task_name": "EXTENSION_STUDY_SCENE43_LEVEL3__T585_right_black_book_upright_top_shelf_and_left_black_book_upright_top_shelf",
+   "bddl_level": "LEVEL3",
+   "family": 5,
+   "limit_1p1x": 563
+  },
+  {
+   "eval_level": "LEVEL4",
+   "task_name": "EXTENSION_STUDY_SCENE43_LEVEL4__T585__A1_place_the_right_navy_speckle_book_upright_on_top_of_the_shelf_and_place_the_left_navy_speckle_book_upright_on_top_of_the_shelf",
+   "bddl_level": "LEVEL4",
+   "family": 5,
+   "limit_1p1x": 563
+  },
+  {
+   "eval_level": "LEVEL5",
+   "task_name": "EXTENSION_STUDY_SCENE43_LEVEL4__T585__A1_place_the_right_navy_speckle_book_upright_on_top_of_the_shelf_and_place_the_left_navy_speckle_book_upright_on_top_of_the_shelf",
+   "bddl_level": "LEVEL4",
+   "family": 5,
+   "limit_1p1x": 563
+  },
+  {
+   "eval_level": "LEVEL1",
+   "task_name": "EXTENSION_STUDY_SCENE46_place_the_yellow_book_upright_on_top_of_the_shelf_and_place_the_red_mug_on_top_of_the_shelf",
+   "bddl_level": "LEVEL1",
+   "family": 6,
+   "limit_1p1x": 498
+  },
+  {
+   "eval_level": "LEVEL2",
+   "task_name": "EXTENSION_STUDY_SCENE46_place_the_yellow_book_upright_on_top_of_the_shelf_and_place_the_red_mug_on_top_of_the_shelf",
+   "bddl_level": "LEVEL2",
+   "family": 6,
+   "limit_1p1x": 498
+  },
+  {
+   "eval_level": "LEVEL3",
+   "task_name": "EXTENSION_STUDY_SCENE46_LEVEL3__T592_yellow_book_upright_top_shelf_and_red_mug_top_shelf",
+   "bddl_level": "LEVEL3",
+   "family": 6,
+   "limit_1p1x": 498
+  },
+  {
+   "eval_level": "LEVEL4",
+   "task_name": "EXTENSION_STUDY_SCENE46_LEVEL4__T592_place_the_ketchup_on_top_of_the_shelf_and_place_the_butter_on_top_of_the_shelf",
+   "bddl_level": "LEVEL4",
+   "family": 6,
+   "limit_1p1x": 498
+  },
+  {
+   "eval_level": "LEVEL5",
+   "task_name": "EXTENSION_STUDY_SCENE46_LEVEL4__T592_place_the_ketchup_on_top_of_the_shelf_and_place_the_butter_on_top_of_the_shelf",
+   "bddl_level": "LEVEL4",
+   "family": 6,
+   "limit_1p1x": 498
+  },
+  {
+   "eval_level": "LEVEL1",
+   "task_name": "EXTENSION_STUDY_SCENE3_place_the_right_black_book_into_the_left_desk_caddy's_front_compartment",
+   "bddl_level": "LEVEL1",
+   "family": 7,
+   "limit_1p1x": 368
+  },
+  {
+   "eval_level": "LEVEL2",
+   "task_name": "EXTENSION_STUDY_SCENE3_place_the_right_black_book_into_the_left_desk_caddy's_front_compartment",
+   "bddl_level": "LEVEL2",
+   "family": 7,
+   "limit_1p1x": 368
+  },
+  {
+   "eval_level": "LEVEL3",
+   "task_name": "EXTENSION_STUDY_SCENE3_LEVEL3__T297_place_the_right_black_book_into_the_left_desk_caddy's_front_compartment",
+   "bddl_level": "LEVEL3",
+   "family": 7,
+   "limit_1p1x": 368
+  },
+  {
+   "eval_level": "LEVEL4",
+   "task_name": "EXTENSION_STUDY_SCENE3_LEVEL4__T297__A1_place_the_right_white_speckle_book_into_the_left_desk_caddy's_front_compartment",
+   "bddl_level": "LEVEL4",
+   "family": 7,
+   "limit_1p1x": 368
+  },
+  {
+   "eval_level": "LEVEL5",
+   "task_name": "EXTENSION_STUDY_SCENE3_LEVEL4__T297__A1_place_the_right_white_speckle_book_into_the_left_desk_caddy's_front_compartment",
+   "bddl_level": "LEVEL4",
+   "family": 7,
+   "limit_1p1x": 368
+  },
+  {
+   "eval_level": "LEVEL1",
+   "task_name": "EXTENSION_KITCHEN_SCENE46_wine_bottle_from_drawer_onto_top_layer_wine_rack_and_close_drawer",
+   "bddl_level": "LEVEL1",
+   "family": 9,
+   "limit_1p1x": 887
+  },
+  {
+   "eval_level": "LEVEL2",
+   "task_name": "EXTENSION_KITCHEN_SCENE46_wine_bottle_from_drawer_onto_top_layer_wine_rack_and_close_drawer",
+   "bddl_level": "LEVEL2",
+   "family": 9,
+   "limit_1p1x": 887
+  },
+  {
+   "eval_level": "LEVEL3",
+   "task_name": "EXTENSION_KITCHEN_SCENE46_LEVEL3__T262_wine_bottle_from_drawer_onto_top_layer_wine_rack_and_close_drawer",
+   "bddl_level": "LEVEL3",
+   "family": 9,
+   "limit_1p1x": 887
+  },
+  {
+   "eval_level": "LEVEL4",
+   "task_name": "EXTENSION_KITCHEN_SCENE46_LEVEL4__T262_place_the_cookies_from_the_drawer_onto_the_top_layer_of_the_wine_rack_and_close_the_drawer",
+   "bddl_level": "LEVEL4",
+   "family": 9,
+   "limit_1p1x": 887
+  },
+  {
+   "eval_level": "LEVEL5",
+   "task_name": "EXTENSION_KITCHEN_SCENE46_LEVEL4__T262_place_the_cookies_from_the_drawer_onto_the_top_layer_of_the_wine_rack_and_close_the_drawer",
+   "bddl_level": "LEVEL4",
+   "family": 9,
+   "limit_1p1x": 887
+  },
+  {
+   "eval_level": "LEVEL1",
+   "task_name": "EXTENSION_STUDY_SCENE11_red_mug_right_caddy_right_and_yellow_book_right_caddy_back",
+   "bddl_level": "LEVEL1",
+   "family": 12,
+   "limit_1p1x": 891
+  },
+  {
+   "eval_level": "LEVEL2",
+   "task_name": "EXTENSION_STUDY_SCENE11_red_mug_right_caddy_right_and_yellow_book_right_caddy_back",
+   "bddl_level": "LEVEL2",
+   "family": 12,
+   "limit_1p1x": 891
+  },
+  {
+   "eval_level": "LEVEL3",
+   "task_name": "EXTENSION_STUDY_SCENE11_LEVEL3__T522_red_mug_right_caddy_right_and_yellow_book_right_caddy_back",
+   "bddl_level": "LEVEL3",
+   "family": 12,
+   "limit_1p1x": 891
+  },
+  {
+   "eval_level": "LEVEL4",
+   "task_name": "EXTENSION_STUDY_SCENE11_LEVEL4__T522_place_the_bbq_sauce_into_the_right_desk_caddy's_right_compartment_and_place_the_ketchup_into_the_right_desk_caddy's_left_compartment",
+   "bddl_level": "LEVEL4",
+   "family": 12,
+   "limit_1p1x": 891
+  },
+  {
+   "eval_level": "LEVEL5",
+   "task_name": "EXTENSION_STUDY_SCENE11_LEVEL4__T522_place_the_bbq_sauce_into_the_right_desk_caddy's_right_compartment_and_place_the_ketchup_into_the_right_desk_caddy's_left_compartment",
+   "bddl_level": "LEVEL4",
+   "family": 12,
+   "limit_1p1x": 891
+  },
+  {
+   "eval_level": "LEVEL1",
+   "task_name": "EXTENSION_KITCHEN_SCENE4_open_the_middle_drawer_of_the_white_cabinet",
+   "bddl_level": "LEVEL1",
+   "family": 14,
+   "limit_1p1x": 392
+  },
+  {
+   "eval_level": "LEVEL2",
+   "task_name": "EXTENSION_KITCHEN_SCENE4_open_the_middle_drawer_of_the_white_cabinet",
+   "bddl_level": "LEVEL2",
+   "family": 14,
+   "limit_1p1x": 392
+  },
+  {
+   "eval_level": "LEVEL3",
+   "task_name": "EXTENSION_KITCHEN_SCENE4_LEVEL3__T21_open_the_middle_drawer_of_the_white_cabinet",
+   "bddl_level": "LEVEL3",
+   "family": 14,
+   "limit_1p1x": 392
+  },
+  {
+   "eval_level": "LEVEL4",
+   "task_name": "EXTENSION_KITCHEN_SCENE4_LEVEL4__T21_open_the_middle_drawer_of_the_white_cabinet",
+   "bddl_level": "LEVEL4",
+   "family": 14,
+   "limit_1p1x": 392
+  },
+  {
+   "eval_level": "LEVEL5",
+   "task_name": "EXTENSION_KITCHEN_SCENE4_LEVEL4__T21_open_the_middle_drawer_of_the_white_cabinet",
+   "bddl_level": "LEVEL4",
+   "family": 14,
+   "limit_1p1x": 392
+  },
+  {
+   "eval_level": "LEVEL1",
+   "task_name": "EXTENSION_STUDY_SCENE50_right_striped_book_upright_top_shelf_and_red_mug_top_shelf",
+   "bddl_level": "LEVEL1",
+   "family": 15,
+   "limit_1p1x": 582
+  },
+  {
+   "eval_level": "LEVEL2",
+   "task_name": "EXTENSION_STUDY_SCENE50_right_striped_book_upright_top_shelf_and_red_mug_top_shelf",
+   "bddl_level": "LEVEL2",
+   "family": 15,
+   "limit_1p1x": 582
+  },
+  {
+   "eval_level": "LEVEL3",
+   "task_name": "EXTENSION_STUDY_SCENE50_LEVEL3__T599_right_striped_book_upright_top_shelf_and_red_mug_top_shelf",
+   "bddl_level": "LEVEL3",
+   "family": 15,
+   "limit_1p1x": 582
+  },
+  {
+   "eval_level": "LEVEL4",
+   "task_name": "EXTENSION_STUDY_SCENE50_LEVEL4__T599_place_the_right_chocolate_pudding_on_top_of_the_shelf_and_place_the_milk_on_top_of_the_shelf",
+   "bddl_level": "LEVEL4",
+   "family": 15,
+   "limit_1p1x": 582
+  },
+  {
+   "eval_level": "LEVEL5",
+   "task_name": "EXTENSION_STUDY_SCENE50_LEVEL4__T599_place_the_right_chocolate_pudding_on_top_of_the_shelf_and_place_the_milk_on_top_of_the_shelf",
+   "bddl_level": "LEVEL4",
+   "family": 15,
+   "limit_1p1x": 582
+  },
+  {
+   "eval_level": "LEVEL1",
+   "task_name": "EXTENSION_KITCHEN_SCENE49_place_the_porcelain_mug_that_is_on_the_plate_onto_the_middle_plate_relative_to_the_robot",
+   "bddl_level": "LEVEL1",
+   "family": 17,
+   "limit_1p1x": 237
+  },
+  {
+   "eval_level": "LEVEL2",
+   "task_name": "EXTENSION_KITCHEN_SCENE49_place_the_porcelain_mug_that_is_on_the_plate_onto_the_middle_plate_relative_to_the_robot",
+   "bddl_level": "LEVEL2",
+   "family": 17,
+   "limit_1p1x": 237
+  },
+  {
+   "eval_level": "LEVEL3",
+   "task_name": "EXTENSION_KITCHEN_SCENE49_LEVEL3__T278_porcelain_mug_that_is_plate_onto_middle_plate_relative_robot",
+   "bddl_level": "LEVEL3",
+   "family": 17,
+   "limit_1p1x": 237
+  },
+  {
+   "eval_level": "LEVEL4",
+   "task_name": "EXTENSION_KITCHEN_SCENE49_LEVEL4__T278_place_the_milk_that_is_on_the_plate_onto_the_nearest_plate_relative_to_the_robot",
+   "bddl_level": "LEVEL4",
+   "family": 17,
+   "limit_1p1x": 237
+  },
+  {
+   "eval_level": "LEVEL5",
+   "task_name": "EXTENSION_KITCHEN_SCENE49_LEVEL4__T278_place_the_milk_that_is_on_the_plate_onto_the_nearest_plate_relative_to_the_robot",
+   "bddl_level": "LEVEL4",
+   "family": 17,
+   "limit_1p1x": 237
+  }
+ ],
+ "n": 50
+}
