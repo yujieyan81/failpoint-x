@@ -1,0 +1,12 @@
+# Simulation client, Linux EGL, Python 3.10.16. Use with pip -c when installing dependencies.
+glfw==2.10.2
+mujoco==2.3.0
+numba==0.67.0
+numpy==1.26.4
+opencv-python==4.11.0.86
+openpi-client==0.1.0
+pillow==12.3.0
+pyopengl==3.1.10
+robosuite==1.4.0
+scipy==1.15.3
+websockets==16.1.1

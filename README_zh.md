@@ -30,16 +30,32 @@ python3 -m unittest discover -s tests
 
 `eval/` 包含两类仿真客户端、物理检查、策略服务端和冻结清单。仿真客户端使用 LIBERO-X 版本 `f528726`、MuJoCo 2.3.0、robosuite 1.4.0 和 OpenPI 客户端，需设置 EGL 和 `LIBERO_CONFIG_PATH`。策略通过 OpenPI WebSocket 接收两张 224 × 224 RGB 图、八维机器人状态、任务指令和确定性种子。每次返回至少十个有限数值的七维动作，客户端执行前十步。
 
-在仓库根目录预览启动命令：
+仿真环境使用 Python 3.10.16。安装 LIBERO-X 依赖时，可用 pip 的 `-c` 选项指定[已测试的版本约束](eval/constraints.txt)。
+
+常规评测需要 LIBERO-X 的 BDDL 任务和 `libero/libero_x/LEVEL5/L5-*.jsonl` 指令文件。
 
 ```bash
-python3 -m failpoint_x run --liberox /path/to/LIBERO-X \
-  --output results/my_policy --tag my_policy --port 8000 --dry-run
+python3 -m failpoint_x run --track nominal --liberox /path/to/LIBERO-X \
+  --output results/my_policy --tag my_policy --host 127.0.0.1 --port 8000
 ```
 
-只运行常规评测时，将 `--dry-run` 换为 `--track nominal`。运行失败恢复还需要将记录的模拟器状态放入 `eval/test_bundle/rollouts/`，文件名见 `eval/test_bundle/test_manifest.json`。本匿名仓库附带协议、评分记录和离线示例。模拟器状态、LeRobot 训练轨迹及模型权重单独分发，当前审稿链接没有提供这些数据和权重。
+加上 `--dry-run` 可以先预览命令。该评测使用代码包自带的常规起点清单。
 
-用 `--shard I --num-shards N` 分片运行，每个检查点使用独立的输出目录。全部分片完成后，将 `rec.shard*.jsonl` 和 `norm.shard*.jsonl` 传给上面的评分器。
+## 从记录的失败状态测试恢复能力
+
+匿名仓库提供恢复评测客户端和清单，运行所需的模拟器状态文件尚未通过审稿链接提供。如已取得文件，按 `eval/test_bundle/test_manifest.json` 中的路径将其放入 `eval/test_bundle/rollouts/`。完成上面的常规评测后，使用相同的策略检查点和服务设置运行恢复评测，再汇总两条轨道的成绩。
+
+```bash
+python3 -m failpoint_x run --track recovery --liberox /path/to/LIBERO-X \
+  --output results/my_policy --tag my_policy --host 127.0.0.1 --port 8000
+python3 -m failpoint_x score \
+  --recovery results/my_policy/rec.shard*.jsonl \
+  --nominal results/my_policy/norm.shard*.jsonl
+```
+
+请将生成的 `.identity.json` 文件和对应的结果分片保存在一起，以便评分器核对策略身份。
+
+使用 `--shard I --num-shards N` 分片运行，每种策略使用独立的输出目录。
 
 ## 后训练代码
 

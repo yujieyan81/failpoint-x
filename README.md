@@ -30,16 +30,32 @@ Recovery averages three repeats per point, points within a family and level, cov
 
 `eval/` contains the recovery and nominal simulation clients, physics checks, checkpoint servers and frozen manifests. In a LIBERO-X environment with revision `f528726`, MuJoCo 2.3.0, robosuite 1.4.0 and the OpenPI client installed, configure EGL and `LIBERO_CONFIG_PATH`. Serve your policy on the OpenPI WebSocket interface. Each request contains two 224 × 224 RGB images, an eight-dimensional robot state, the instruction and a deterministic seed. Return at least ten finite seven-dimensional actions. The client executes the first ten.
 
-Preview the commands from the root of this repository:
+The simulator used Python 3.10.16. Apply [the tested dependency constraints](eval/constraints.txt) with pip’s `-c` option when preparing the LIBERO-X environment.
+
+Nominal evaluation requires the LIBERO-X BDDL tasks and `libero/libero_x/LEVEL5/L5-*.jsonl` prompt files.
 
 ```bash
-python3 -m failpoint_x run --liberox /path/to/LIBERO-X \
-  --output results/my_policy --tag my_policy --port 8000 --dry-run
+python3 -m failpoint_x run --track nominal --liberox /path/to/LIBERO-X \
+  --output results/my_policy --tag my_policy --host 127.0.0.1 --port 8000
 ```
 
-For nominal evaluation, replace `--dry-run` with `--track nominal`. Recovery also requires the recorded simulator states in the paths named by `eval/test_bundle/test_manifest.json`. Place those states under `eval/test_bundle/rollouts/` before running both tracks. The code repository includes the protocol and score records. Simulator-state bundles, LeRobot trajectories and model weights are distributed separately; this review link does not provide those assets. The offline example above works as downloaded.
+Add `--dry-run` to preview the command before starting the simulator. This track uses the nominal start schedule included in the code package.
 
-Use `--shard I --num-shards N` for distributed runs with a separate output directory per checkpoint. After all shards finish, pass the corresponding `rec.shard*.jsonl` and `norm.shard*.jsonl` to the scorer.
+## Evaluate recovery from recorded failures
+
+The anonymous release provides the recovery evaluator and its manifest. The recorded simulator states required to run this track are unavailable through the review link. If you have those files, place them at the paths in `eval/test_bundle/test_manifest.json` under `eval/test_bundle/rollouts/`. After running the nominal track above, use the same policy checkpoint and server settings to evaluate recovery and score both tracks.
+
+```bash
+python3 -m failpoint_x run --track recovery --liberox /path/to/LIBERO-X \
+  --output results/my_policy --tag my_policy --host 127.0.0.1 --port 8000
+python3 -m failpoint_x score \
+  --recovery results/my_policy/rec.shard*.jsonl \
+  --nominal results/my_policy/norm.shard*.jsonl
+```
+
+Keep the generated `.identity.json` files beside the result shards so the scorer can compare the policy identities.
+
+Use `--shard I --num-shards N` to distribute evaluations. Use a separate output directory per policy.
 
 ## Post-training
 

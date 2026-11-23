@@ -8,12 +8,35 @@ Modes
           CQL: conservative critic). s = [frozen-VLM prefix feature (2048) | raw state (8)] computed by THIS policy's
           model: the VLM is frozen in every arm, so it equals the features the critic was trained on.
 Reproducibility: the client sends "fpx_seed" with every query; the sampling key is jax.random.key(fpx_seed).
-Usage:
-  python fpx_policy_server.py --config pi05_fpx_takeover_bc --ckpt <ckpt_dir> --port 8000 [--mode rerank --n 32
-         --critic $FPX_WEIGHTS_DIR/critic_iql_r2.pt --critic-code $FPX_ROOT/code/critic]
+Usage from the patched OpenPI environment:
+  python "$FPX_REVIEW/eval/fpx_policy_server.py" --config pi05_fpx_takeover_bc --ckpt "$FPX_BC_CKPT" --mode single
+For the reported First-of-32 and IDQL-R2 arms, use fpx_policy_server_r4.py. See training/README.md.
 """
 import argparse, hashlib, logging, sys, time
 import pathlib as _pl
+ap = argparse.ArgumentParser()
+ap.add_argument("--config", required=True); ap.add_argument("--ckpt", required=True)
+ap.add_argument("--port", type=int, default=8000)
+ap.add_argument("--mode", choices=["single", "first", "rerank"], default="single")
+ap.add_argument("--n", type=int, default=32)
+ap.add_argument("--critic")
+ap.add_argument("--critic-code", type=_pl.Path, default=_pl.Path(__file__).resolve().parents[1] / "training" / "critic",
+                help="directory containing fpx_critic.py (defaults to the bundled implementation)")
+ap.add_argument("--verify-features", help="features dir used to train the critic (fpx_features.py output)")
+ap.add_argument("--verify-repo", default="local/fpx_takeover_success_v1/formal_r000_v1")
+args = ap.parse_args()
+logging.basicConfig(level=logging.INFO, force=True)
+if args.mode == "rerank":
+    if not args.critic or not args.verify_features:
+        ap.error("--mode rerank needs --critic and --verify-features")
+    if not (args.critic_code / "fpx_critic.py").is_file():
+        ap.error(f"missing critic implementation: {args.critic_code / 'fpx_critic.py'}")
+    if not _pl.Path(args.critic).is_file():
+        ap.error(f"missing critic checkpoint: {args.critic}")
+    feature_file = _pl.Path(args.verify_features) / (args.verify_repo.replace("/", "__") + ".feat.npy")
+    if not feature_file.is_file():
+        ap.error(f"missing verification features: {feature_file}")
+
 import numpy as np
 import jax, jax.numpy as jnp
 import flax.nnx as nnx
@@ -24,19 +47,6 @@ from openpi.models.pi0 import make_attn_mask
 from openpi.policies import policy_config as _policy_config
 from openpi.serving import websocket_policy_server
 from openpi.training import config as _config
-
-ap = argparse.ArgumentParser()
-ap.add_argument("--config", required=True); ap.add_argument("--ckpt", required=True)
-ap.add_argument("--port", type=int, default=8000)
-ap.add_argument("--mode", choices=["single", "first", "rerank"], default="single")
-ap.add_argument("--n", type=int, default=32)
-ap.add_argument("--critic"); ap.add_argument("--critic-code")
-ap.add_argument("--verify-features", help="features dir used to train the critic (fpx_features.py output)")
-ap.add_argument("--verify-repo", default="local/fpx_takeover_success_v1/formal_r000_v1")
-args = ap.parse_args()
-logging.basicConfig(level=logging.INFO, force=True)
-if args.mode == "rerank" and not (args.critic and args.verify_features):
-    raise SystemExit("--mode rerank needs --critic and --verify-features")
 
 policy = _policy_config.create_trained_policy(_config.get_config(args.config), args.ckpt)
 model = policy._model
@@ -106,7 +116,7 @@ CHECKED = {"done": False}
 
 critic = None
 if args.mode == "rerank":
-    sys.path.insert(0, args.critic_code)
+    sys.path.insert(0, str(args.critic_code))
     from fpx_critic import Critic  # same network definition the weights were trained with
     ck = torch.load(args.critic, map_location="cpu", weights_only=False)
     critic = Critic(ck["sdim"] - 0, ck["adim"]); critic.load_state_dict(ck["state_dict"]); critic.eval()
@@ -122,7 +132,7 @@ if args.mode == "rerank":
     _cfg = _config.get_config("pi05_fpx_takeover_bc"); _dc = _cfg.data.create(_cfg.assets_dirs, _cfg.model)
     _meta = _ld.LeRobotDatasetMetadata(args.verify_repo)
     _ds = _ld.LeRobotDataset(args.verify_repo, delta_timestamps={"actions": [t / _meta.fps for t in range(10)]})
-    _offline = np.load(_pl.Path(args.verify_features) / (args.verify_repo.replace("/", "__") + ".feat.npy"), mmap_mode="r")
+    _offline = np.load(feature_file, mmap_mode="r")
     _repack = _tr.compose([_tr.PromptFromLeRobotTask(_meta.tasks), *_dc.repack_transforms.inputs])
     _worst = 0.0
     for _i in [i for i in [0, 1, 50, 100, 200, 400, 800, 1600] if i < len(_ds)]:

@@ -39,6 +39,24 @@ class BenchmarkTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "duplicate"):
                 score([a, b, b], [NORM])
 
+    def test_checkpoint_identity_across_tracks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            rec, norm = root / "rec.jsonl", root / "norm.jsonl"
+            rec.write_bytes(REC.read_bytes())
+            norm.write_bytes(NORM.read_bytes())
+            server = {"params_digest": "checkpoint-A", "mode": "single"}
+            def sidecar(path, track_config, digest):
+                data = {"tag": "base_restart", "server": {**server, "params_digest": digest},
+                        "server_paths": {"ckpt": str(path.parent / path.stem)}, **track_config}
+                path.with_suffix(".jsonl.identity.json").write_text(json.dumps(data))
+            sidecar(rec, {"k": 3}, "checkpoint-A")
+            sidecar(norm, {"trials": 10}, "checkpoint-A")
+            self.assertEqual(score([rec], [norm]), score([REC], [NORM]))
+            sidecar(norm, {"trials": 10}, "checkpoint-B")
+            with self.assertRaisesRegex(ValueError, "checkpoint identities"):
+                score([rec], [norm])
+
     def test_invalid_nominal(self):
         row = json.loads(NORM.read_text().splitlines()[0])
         with tempfile.TemporaryDirectory() as temp:

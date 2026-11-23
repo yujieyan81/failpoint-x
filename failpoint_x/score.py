@@ -20,7 +20,7 @@ def require(row, field, kind):
     return value
 
 
-def outcomes(paths, tags):
+def outcomes(paths, tags, servers):
     identity = None
     for path in paths:
         sidecar = path.with_name(path.name + ".identity.json")
@@ -32,6 +32,13 @@ def outcomes(paths, tags):
             comparable = {k: v for k, v in metadata.items() if k != "server_paths"}
             if identity is not None and identity != comparable:
                 raise ValueError(f"shards have different evaluator or checkpoint identities: {sidecar}")
+            server = metadata.get("server")
+            if server is not None:
+                if not isinstance(server, dict):
+                    raise ValueError(f"invalid policy server identity in {sidecar}")
+                servers.add(json.dumps(server, sort_keys=True))
+                if len(servers) > 1:
+                    raise ValueError("inputs have different policy server or checkpoint identities")
             identity = comparable
         with path.open(encoding="utf-8") as handle:
             for line_num, line in enumerate(handle, 1):
@@ -83,12 +90,12 @@ def hierarchy(config_scores, levels):
     return 100 * mean(mean(levels_in_family) for levels_in_family in by_family.values())
 
 
-def recovery(paths, tags):
+def recovery(paths, tags, servers):
     expected = {(p["point_id"], k): (int(p["family"]), p["level"])
                 for p in roster("recovery") for k in range(3)}
     points = defaultdict(list)
     seen = set()
-    for row in outcomes(paths, tags):
+    for row in outcomes(paths, tags, servers):
         point = require(row, "point_id", str)
         key = point, require(row, "k", int)
         check_key(key, expected, seen)
@@ -111,11 +118,11 @@ def recovery(paths, tags):
     }
 
 
-def nominal(paths, tags):
+def nominal(paths, tags, servers):
     expected = {(p["eval_level"], p["task_name"], int(p["ep_id"])): p for p in roster("nominal")}
     seen = set()
     count = success_1200 = success_1p1x = 0
-    for row in outcomes(paths, tags):
+    for row in outcomes(paths, tags, servers):
         key = require(row, "eval_level", str), require(row, "task_name", str), require(row, "ep_id", int)
         check_key(key, expected, seen)
         p = expected[key]
@@ -147,6 +154,7 @@ def nominal(paths, tags):
 
 def score(recovery_paths, nominal_paths):
     tags = set()
-    rec = recovery(recovery_paths, tags)
-    norm = nominal(nominal_paths, tags)
+    servers = set()
+    rec = recovery(recovery_paths, tags, servers)
+    norm = nominal(nominal_paths, tags, servers)
     return {"policy": tags.pop(), "recovery": rec, "nominal": norm}
