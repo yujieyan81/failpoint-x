@@ -1,0 +1,22 @@
+# Optional Linux simulation environment, CPython 3.10. The scorer uses only the standard library.
+# Use the OpenPI client from LIBERO-X f528726 (see README).
+mujoco==2.3.0
+robosuite==1.4.0
+numpy==1.26.4
+scipy==1.15.3
+numba==0.67.0
+opencv-python==4.11.0.86
+glfw==2.10.2
+PyOpenGL==3.1.10
+bddl==1.0.1
+future
+gym==0.25.2
+easydict==1.9
+cloudpickle
+matplotlib
+PyYAML
+termcolor
+msgpack
+pillow==12.3.0
+websockets==16.1.1
+typing-extensions>=4.4

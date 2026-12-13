@@ -1,62 +1,109 @@
 # FailPoint-X Benchmark 中文使用说明
 
-用同一套协议测试策略从失败状态恢复的能力，以及从常规起点完成任务的能力。可直接用归档的 Base-restart 完整记录试算，也可以连接自己的策略服务进行仿真。
+FailPoint-X 评测视觉语言动作策略从记录的失败状态恢复的能力，以及从常规起点完成任务的成功率。
 
-[English guide](README.md) · [项目网站](https://failpoint-x-benchmark.yujieyan81.chatgpt.site) · [GitHub](https://github.com/yujieyan81/failpoint-x) · [Hugging Face 评测包](https://huggingface.co/Adam-YAN/fpx-posttrain-code) · [Hugging Face 恢复数据](https://huggingface.co/datasets/Adam-YAN/fpx_takeover_success_v1) · [BibTeX 引用](CITATION.bib)
+[English guide](README.md) · [项目网站](https://failpoint-x-benchmark.yujieyan81.chatgpt.site) · [论文引用](CITATION.bib) · [MIT 许可](LICENSE)
 
-## 先跑一次评分
+| 目标 | 运行条件 |
+| --- | --- |
+| 复算 Base-restart 归档分数 | Python 3.9 或更高版本及本仓库 |
+| 用自己的策略跑常规评测 | 内置客户端、LIBERO-X、支持 EGL 的 Linux 环境及兼容 OpenPI 的策略服务 |
+| 跑失败恢复评测 | 上述环境及经授权获取的仿真状态文件 |
 
-进入解压后的 benchmark 目录，用 Python 3.9 或更高版本执行：
+## 离线复算示例
 
 ```bash
+git clone https://github.com/yujieyan81/failpoint-x.git
+cd failpoint-x
 python3 -m failpoint_x score \
   --recovery examples/base_restart/rec.jsonl \
   --nominal examples/base_restart/norm.jsonl
-python3 -m unittest discover -s tests
 ```
 
-示例保留真实 Base-restart 策略全部 1,152 次恢复和 500 个常规起点的评分字段。评分只需要 Python 标准库，可以离线运行。预期结果按百分比保留一位小数为 L1–L3 恢复 **22.2**、L4–L5 恢复 **7.6**、1,200 步常规成功率 **43.9**、各任务 1.1T 时限内常规成功率 **33.6**。
+评分只依赖 Python 标准库。也可以用 `python3 -m pip install .` 安装命令行工具，随后在任意目录用 `failpoint-x` 代替 `python3 -m failpoint_x`。
 
-## 测试自己的策略
+| Base-restart 指标 | 预期结果 |
+| --- | ---: |
+| L1–L3 恢复成功率 | 22.2% |
+| L4–L5 恢复成功率 | 7.6% |
+| 常规起点，1,200 步内 | 43.9%（192/437） |
+| 常规起点，各任务的 1.1T 时限内 | 33.6%（147/437） |
 
-Hugging Face 上的原版评测器与恢复状态需要授权账号访问。离线示例已包含在压缩包中。仿真复用原包 `README.md` 和 `eval/RUN_EVAL.md` 指定的两套环境。
+示例包含 1,152 次恢复和 500 个常规起点的归档评分字段。程序输出 JSON 格式的单检查点评分。执行 `python3 -m unittest discover -s tests -v` 可离线检查评分器和启动器。
 
-1. 用已授权的 HF CLI 获取固定版本的客户端、部署说明和恢复状态。仿真环境使用 LIBERO-X 版本 `f528726`、MuJoCo 2.3.0 和 robosuite 1.4.0。安装该环境使用的 OpenPI 客户端，设置 EGL 和指向本机 LIBERO 配置的 `LIBERO_CONFIG_PATH`。
+## 评测自己的策略
 
-   ```bash
-   hf download Adam-YAN/fpx-posttrain-code \
-     --revision 6a76c4952974112969a069471e17e149e6c664c9 \
-     --include 'eval/*' README.md openpi_fpx.diff --local-dir hf-kit
-   ```
+### 配置仿真客户端
 
-2. 启动兼容 OpenPI WebSocket 协议的策略服务。客户端输入为两张 224 × 224 RGB 图像、8 维机器人状态、语言指令和确定性的 `fpx_seed`。服务端为每次查询返回至少 10 条连续的 7 维环境动作，数值必须有限，客户端执行前 10 条。服务端应提供稳定的模型身份元数据，供中断重跑时核对。复测 Base-restart 时，按原包说明安装带指定补丁的 OpenPI 环境，下载[基础检查点](https://huggingface.co/Adam-YAN/pi05-liberox-base)，在**服务端**环境运行：
+在支持 EGL 的 Linux 主机上进入项目根目录，为仿真客户端创建独立的 Python 3.10 环境。启动器从指定的 LIBERO-X 目录加载仿真代码和配套的 OpenPI 客户端。
 
-   ```bash
-   python "$FPX_EVAL_DIR/fpx_policy_server.py" --config pi05_liberox \
-     --ckpt "$FPX_BASE_CKPT" --mode single --port 8000
-   ```
+```bash
+python3.10 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-sim.txt
+git clone https://github.com/meituan/LIBERO-X.git LIBERO-X
+git -C LIBERO-X checkout f528726421c7211d8eb05fe48e9e5e2535ccc813
+export MUJOCO_GL=egl
+export LIBERO_CONFIG_PATH="$PWD/.venv/libero-config"
+PYTHONPATH="$PWD/LIBERO-X" python -c "import libero.libero"
+```
 
-   `FPX_EVAL_DIR` 是所下载 `hf-kit/eval` 目录的路径。`FPX_BASE_CKPT` 指向含 `params/` 和 `assets/` 的本地检查点目录。其他环境变量以及候选动作重排序选项见原包说明。
+首次配置 LIBERO 数据集目录时，输入 `N` 可使用默认路径。仿真环境使用 MuJoCo 2.3.0 和 robosuite 1.4.0。启动策略服务前，可先检查客户端、任务文件和全部五组 L5 提示。
 
-3. 回到 benchmark 目录，使用**仿真客户端**环境的 Python 运行下面两条命令。将 LIBERO-X 路径替换为本机路径，每个检查点使用独立的输出目录。默认依次运行两类评测，可根据原客户端保存的身份校验文件恢复中断的作业。
+```bash
+python -m failpoint_x run --track nominal --liberox LIBERO-X \
+  --output results/my_policy --tag my_policy --check
+```
 
-   ```bash
-   python -m failpoint_x run --harness hf-kit/eval --liberox /path/to/LIBERO-X \
-     --output results/my_policy --tag my_policy --host 127.0.0.1 --port 8000
-   python -m failpoint_x score \
-     --recovery results/my_policy/rec.shard*.jsonl \
-     --nominal results/my_policy/norm.shard*.jsonl
-   ```
+`--check` 只执行文件校验，`--dry-run` 只打印将要调用的命令。
 
-   加 `--dry-run` 可检查实际调用命令。用 `--track recovery` 或 `--track nominal` 可只运行其中一类；用 `--shard I --num-shards N` 可启动独立分片，依次取 `I=0,…,N−1`。所有工作进程使用相同的分片数，收齐所有分片后统一评分。标准输出是可保存、可比较的 JSON 报告。
+### 连接策略服务并运行常规评测
 
-## 如何理解结果
+在独立环境中启动策略服务。默认连接地址为 `127.0.0.1:8000`。建立连接时，服务端应返回稳定的模型身份元数据，建议用 `ckpt_digest` 或 `params_digest` 提供检查点内容摘要。每次请求包含两张 224 × 224 的 RGB 图像（`observation/image` 和 `observation/wrist_image`）、八维 `observation/state`、语言指令 `prompt` 和确定性的 `fpx_seed`。服务端返回的 `actions` 数组至少要有十条数值有限的七维环境动作，客户端执行前十条。
 
-- 恢复评测按冻结清单覆盖 384 个测试点，每个点的三次重复编号是 0、1、2。按 1,200 步时限判定成功，依次对同一点的重复、同一任务族与等级内的测试点、同一任务族覆盖的等级、以及各任务族取均值。L1–L3 和 L4–L5 分开计算，分别覆盖 10 个和 9 个任务族。JSON 中也列出跨等级汇总的成功次数。
-- 常规评测必须提交 500 个预定的（等级、任务、回合）组合。冻结的有效性掩码选出 437 个起点；在这些起点上分别计算 1,200 步和 1.1T 时限内的成功率。已记录的故障计作失败。程序会检查重复行、缺行、混用策略标签和修改起点有效性的情况。
-- 此工具报告单个检查点的点估计；支持原版客户端的 JSONL 以及示例目录展示的精简字段格式。离线评分不触发新策略推理，也不计算论文对比中使用的配对 bootstrap 区间。
-- `failpoint_x/protocol/` 提供评分所需的测试点、任务、时限及原版运行入口的 SHA-256 摘要。真实恢复状态与模型权重通过上述仓库另行获取。
+```bash
+python -m failpoint_x run --track nominal --liberox LIBERO-X \
+  --output results/my_policy --tag my_policy --host 127.0.0.1 --port 8000
+python -m failpoint_x score --nominal results/my_policy/norm.shard*[0-9].jsonl
+```
 
-## 引用
+每个检查点使用独立输出目录。并行执行时，给每个工作进程添加 `--shard I --num-shards N`，所有进程使用相同的 N，分片编号从 0 到 N−1。中断后用相同命令续跑，收齐所有分片后统一评分。
 
-可直接导入 [CITATION.bib](CITATION.bib)，其中包含作者顺序、稿件题名和年份。
+### 用原版评测包运行恢复和常规评测
+
+[原版评测包](https://huggingface.co/Adam-YAN/fpx-posttrain-code)需要授权的 Hugging Face 账号。恢复所需的仿真状态文件位于 `eval/test_bundle/rollouts/`。用已登录的 Hugging Face CLI 下载固定版本，按原包说明补齐 PyTorch 和 imageio 等依赖，并在新输出目录中使用同一版本的客户端运行两类评测。
+
+```bash
+hf download Adam-YAN/fpx-posttrain-code \
+  --revision 6a76c4952974112969a069471e17e149e6c664c9 \
+  --include 'eval/*' README.md openpi_fpx.diff --local-dir hf-kit
+python -m failpoint_x run --harness hf-kit/eval --liberox LIBERO-X \
+  --output results/full_run --tag my_policy --host 127.0.0.1 --port 8000
+python -m failpoint_x score \
+  --recovery results/full_run/rec.shard*[0-9].jsonl \
+  --nominal results/full_run/norm.shard*[0-9].jsonl
+```
+
+单独评测恢复能力时，使用 `--track recovery` 和 `score --recovery`。如使用内置恢复客户端，请按[冻结清单](failpoint_x/eval/test_bundle/test_manifest.json)中的相对路径将状态文件放入源码目录下的 `failpoint_x/eval/test_bundle/rollouts/`。联合评分需要两类评测使用相同版本的客户端。
+
+要启动 Base-restart 策略，请按原包的 `README.md` 和 `eval/RUN_EVAL.md` 在独立环境中安装带补丁的 OpenPI。将 `FPX_EVAL_DIR` 设为 `hf-kit/eval` 的绝对路径，将 `FPX_BASE_CKPT` 设为含 `params/` 和 `assets/` 的[基础检查点](https://huggingface.co/Adam-YAN/pi05-liberox-base)目录。
+
+```bash
+python "$FPX_EVAL_DIR/fpx_policy_server.py" --config pi05_liberox \
+  --ckpt "$FPX_BASE_CKPT" --mode single --port 8000
+```
+
+[后训练代码及策略服务说明](https://github.com/yujieyan81/failpoint-x/tree/399e952d21aecf3a15416c8d188ec9dd1fc11b64/training) · [恢复训练数据](https://huggingface.co/datasets/Adam-YAN/fpx_takeover_success_v1)
+
+## 评分协议
+
+- **恢复评测**覆盖 384 个测试点，每个点重复三次，编号为 0、1、2。仿真最多运行 1,800 步，主指标按 1,200 步内是否成功判定。依次对同一点的重复、同一任务族同一等级的测试点、同一任务族覆盖的等级和各任务族取平均。L1–L3 和 L4–L5 分别覆盖十个和九个任务族。报告还给出所有等级合计的成功次数。
+- **常规评测**需要全部 500 个预定的（等级、任务、回合）组合。冻结的有效性掩码选出 437 个起点，两项成功率分别按对应时限在这 437 个起点上汇总。已记录的故障计作失败。
+- **输入文件**需要保留原生结果分片旁的 `.jsonl.identity.json` 身份文件。示例命令中的文件名模式会排除 `.attempts.jsonl` 尝试日志。评分器核对覆盖范围、结果字段、策略身份、评测器版本、协议摘要和运行步数。缺少分片、身份文件不全或字段冲突时会停止评分。
+- **身份核验**由 JSON 中的 `identity_check` 表明。有检查点摘要时显示 `checkpoint_digest_present`，只有服务端元数据时显示 `server_metadata_only`。本仓库示例和未附身份文件的历史合并导出显示 `tag_only`，只能按策略标签核对，无法从这些文件独立确认检查点和运行配置。
+
+[协议文件](failpoint_x/protocol/)包含任务清单和固定摘要。命令行工具只计算点估计，配对任务族 bootstrap 区间需要另行分析。
+
+## 许可与引用
+
+本仓库的原创代码采用 [MIT 许可](LICENSE)。外部数据集、检查点和依赖遵循各自的许可条款。引用 FailPoint-X 时请使用 [CITATION.bib](CITATION.bib)。

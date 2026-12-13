@@ -2,3 +2,10 @@ __pycache__/
 *.py[cod]
 hf-kit/
 results/
+failpoint_x/eval/test_bundle/rollouts/
+LIBERO-X/
+.venv/
+build/
+dist/
+*.egg-info/
+.DS_Store

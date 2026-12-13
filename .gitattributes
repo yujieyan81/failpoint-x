@@ -1,0 +1,2 @@
+# The simulator authenticates the bytes of its Python and JSON inputs.
+failpoint_x/eval/** text eol=lf

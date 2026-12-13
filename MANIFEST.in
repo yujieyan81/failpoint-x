@@ -1,0 +1,2 @@
+include README_zh.md CITATION.bib requirements-sim.txt
+include examples/base_restart/*.jsonl

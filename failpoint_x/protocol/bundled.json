@@ -1,0 +1,18 @@
+{
+  "recovery": {
+    "fpx_eval.py": "49fdbb3e0401e61318ee74a4728596bbcdbf94774e686f551b501a583eed5225",
+    "fpx_common.py": "d20fe423b986dd69a64d0d7a23577be42e1a4c43222b4a301ad45b90b7ac7936",
+    "physics_guard.py": "01ef2618dbe7018fbe67671165964690c5cf439610438d0cb6d0a5ef2c808905",
+    "collector/sim.py": "9b946bdec51d2544fc9e99d746a6e8883cfca6d1f863b191afe9c9620055c1e8",
+    "collector/fixtures.py": "1329d299316561b7df090ccd2e150293fb35185d23aa1a53ed48ce70ff2dac24",
+    "test_bundle/test_manifest.json": "03111568b61d45e6223480cb4d46d43c790b481e9e162675ff72e70b52f9c970",
+    "simulator.py": "77e22013c96d3e4a065e85e73c455441c7da33112a9ada31b71f637fc864ae6e"
+  },
+  "nominal": {
+    "fpx_nominal_eval.py": "69941eb397ee4c2dc3dbd81487062e6c138e53410e8067dd750b7152366ccdf0",
+    "fpx_common.py": "d20fe423b986dd69a64d0d7a23577be42e1a4c43222b4a301ad45b90b7ac7936",
+    "physics_guard.py": "01ef2618dbe7018fbe67671165964690c5cf439610438d0cb6d0a5ef2c808905",
+    "test_bundle/nominal_configs.json": "2aa0f63c034bd29dc5e75cb91d30a9923ea08712b66774890bf569c5032f933b",
+    "test_bundle/nominal_validity.json": "59ff616fe0492d2e3508fff5545830507eefde4fec3306f36b839f92a7fc2d88"
+  }
+}
