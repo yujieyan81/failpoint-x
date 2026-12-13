@@ -106,4 +106,4 @@ The [protocol files](failpoint_x/protocol/) contain the rosters and frozen diges
 
 ## License and citation
 
-The original code in this repository is released under the [MIT License](LICENSE). External datasets, checkpoints and dependencies retain their respective terms. Please use [CITATION.bib](CITATION.bib) when citing FailPoint-X.
+The original code in this repository is released under the [MIT License](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for the LIBERO-X code in the nominal client. External datasets, checkpoints and dependencies retain their respective terms. Please use [CITATION.bib](CITATION.bib) when citing FailPoint-X.

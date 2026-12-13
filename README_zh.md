@@ -106,4 +106,4 @@ python "$FPX_EVAL_DIR/fpx_policy_server.py" --config pi05_liberox \
 
 ## 许可与引用
 
-本仓库的原创代码采用 [MIT 许可](LICENSE)。外部数据集、检查点和依赖遵循各自的许可条款。引用 FailPoint-X 时请使用 [CITATION.bib](CITATION.bib)。
+本仓库的原创代码采用 [MIT 许可](LICENSE)。常规评测客户端中来自 LIBERO-X 的代码见[第三方许可声明](THIRD_PARTY_NOTICES.md)。外部数据集、检查点和依赖遵循各自的许可条款。引用 FailPoint-X 时请使用 [CITATION.bib](CITATION.bib)。
