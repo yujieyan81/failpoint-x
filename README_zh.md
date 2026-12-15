@@ -2,7 +2,7 @@
 
 FailPoint-X 评测视觉语言动作策略从记录的失败状态恢复的能力，以及从常规起点完成任务的成功率。
 
-[English guide](README.md) · [项目网站](https://failpoint-x-benchmark.yujieyan81.chatgpt.site) · [论文引用](CITATION.bib) · [MIT 许可](LICENSE)
+[English guide](README.md) · [项目网站](https://failpoint-x-benchmark.yujieyan81.chatgpt.site) · [arXiv 论文](https://arxiv.org/abs/2611.33769) · [BibTeX](CITATION.bib) · [MIT 许可](LICENSE)
 
 | 目标 | 运行条件 |
 | --- | --- |
@@ -106,4 +106,6 @@ python "$FPX_EVAL_DIR/fpx_policy_server.py" --config pi05_liberox \
 
 ## 许可与引用
 
-本仓库的原创代码采用 [MIT 许可](LICENSE)。常规评测客户端中来自 LIBERO-X 的代码见[第三方许可声明](THIRD_PARTY_NOTICES.md)。外部数据集、检查点和依赖遵循各自的许可条款。引用 FailPoint-X 时请使用 [CITATION.bib](CITATION.bib)。
+本仓库的原创代码采用 [MIT 许可](LICENSE)。常规评测客户端中来自 LIBERO-X 的代码见[第三方许可声明](THIRD_PARTY_NOTICES.md)。外部数据集、检查点和依赖遵循各自的许可条款。
+
+引用 [FailPoint-X 论文](https://arxiv.org/abs/2611.33769)时，请使用 [CITATION.bib](CITATION.bib) 中的 BibTeX 条目。

@@ -2,7 +2,7 @@
 
 FailPoint-X evaluates how a vision–language–action policy recovers from recorded failures and how often it completes tasks from nominal starts.
 
-[中文说明](README_zh.md) · [Project website](https://failpoint-x-benchmark.yujieyan81.chatgpt.site) · [Citation](CITATION.bib) · [MIT license](LICENSE)
+[中文说明](README_zh.md) · [Project website](https://failpoint-x-benchmark.yujieyan81.chatgpt.site) · [Paper on arXiv](https://arxiv.org/abs/2611.33769) · [BibTeX](CITATION.bib) · [MIT license](LICENSE)
 
 | Goal | What you need |
 | --- | --- |
@@ -106,4 +106,6 @@ The [protocol files](failpoint_x/protocol/) contain the rosters and frozen diges
 
 ## License and citation
 
-The original code in this repository is released under the [MIT License](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for the LIBERO-X code in the nominal client. External datasets, checkpoints and dependencies retain their respective terms. Please use [CITATION.bib](CITATION.bib) when citing FailPoint-X.
+The original code in this repository is released under the [MIT License](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for the LIBERO-X code in the nominal client. External datasets, checkpoints and dependencies retain their respective terms.
+
+To cite the [FailPoint-X paper](https://arxiv.org/abs/2611.33769), use the BibTeX entry in [CITATION.bib](CITATION.bib).
